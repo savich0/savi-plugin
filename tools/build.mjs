@@ -102,6 +102,16 @@ ${KIND_IDS.map((id) => `| \`${id}\`: ${KINDS[id].label} | ${KINDS[id].examples} 
 | --- | --- |
 ${CONCERN_IDS.map((id) => `| \`${id}\`: ${CONCERNS[id].question} | ${CONCERNS[id].cap} |`).join('\n')}
 
+## What the person can fix themselves
+
+Once one of these is done, the answer to its question becomes no.
+
+${CONCERN_IDS.filter((id) => CONCERNS[id].fix).map((id) => `- \`${id}\`: ${CONCERNS[id].fix}`).join('\n')}
+
+## What to check before using a 3 of 3 document
+
+${KIND_IDS.filter((id) => KINDS[id].check).map((id) => `**${KINDS[id].label}**\n\n${KINDS[id].check.map((c) => `- ${c}`).join('\n')}`).join('\n\n')}
+
 ## The note that goes with every rating
 
 ${NOT_ADVICE}

@@ -15,7 +15,8 @@ Savi is an agent that collects context for the law practice of Jonathan G. Savic
 | Ask for | What you get |
 | --- | --- |
 | "I need Jonathan's help with a supply agreement" | A few questions, then a brief for Jonathan, shown to you word for word and sent only after you say yes |
-| "Do I need a lawyer for this NDA?" | Savi's rating, from 3 bars (use it on your own) to 1 bar (hand it to Jonathan), with the reasons |
+| "Do I need a lawyer for this NDA?" | Savi reads it and gives its rating, from 3 bars (use it on your own) to 1 bar (hand it to Jonathan): the section behind each answer, what pulled it down, what would raise it, and what to check before using it |
+| "Rate the documents in this folder" | A rating for each, and which one decides what happens next |
 | "Explain this lease to me" | What it says in plain English, section by section, with questions to ask a lawyer, and the rating |
 | "Help me get my papers in order" | A matter file with the people, documents, dates and open questions, which you keep |
 | "I have a call with Jonathan on Thursday" | A one-page brief with your key facts, dates and questions |
@@ -31,7 +32,7 @@ You can also pick one yourself. Type `/` and choose `start-a-matter`, `rate-docu
 | ■■□ 2 of 3, **Have Jonathan review it first** | It makes choices with legal consequences, such as an offer letter, a contractor agreement or a stock grant. |
 | ■□□ 1 of 3, **Hand it to Jonathan** | It is the product of legal judgment, such as a lease, a priced round or a settlement, or something about it needs a lawyer now. |
 
-The kind of document sets where it starts. Savi then asks a few yes-or-no questions: is there a dispute, is a date close or passed, has money already moved, does it change an existing agreement, are more than two sides involved, were the terms changed or written for this deal, are there blanks or mismatches, and is it clear who signs. Each yes, or "not sure", can only lower the rating. The rating comes from these fixed rules, not from an opinion of the terms, so it never says a document is fair or safe to sign.
+The kind of document sets where it starts. Savi reads the document, then works through eight yes-or-no questions: is there a dispute, is a date close or passed, has money already moved, does it change an existing agreement, are more than two sides involved, were the terms changed or written for this deal, are there blanks or mismatches, and is it clear who signs. It answers from the text where it can, citing the section, and asks you the rest. Each yes, or "not sure", can only lower the rating. The rating comes from these fixed rules, not from an opinion of the terms, so it never says a document is fair or safe to sign.
 
 ## Install
 

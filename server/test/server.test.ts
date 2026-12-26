@@ -218,18 +218,59 @@ test('puts the rating in the brief, worked out again by the connector', async ()
   const { call } = await connect(async (row) => { rows.push(row); });
   const sent = await call('send_inquiry', {
     ...inquiry, timeline: 'weeks', summary: 'Wants a supply agreement reviewed.',
-    document_rating: { kind: 'service_agreement', answers: { ...clean, changed_or_custom_terms: 'yes' } },
+    document_ratings: [{ name: 'Supply agreement draft, Dec 2026', kind: 'service_agreement', answers: { ...clean, changed_or_custom_terms: 'yes' } }],
   });
   assert.equal(sent.error, false, sent.text);
-  assert.match(rows[0].summary, /SAVI RATING\n2 of 3, Have Jonathan review it first \(Service or supply agreement\)\n- Service or supply agreement: documents of this kind start at 2 of 3\.\n- The usual form was changed/);
+  assert.match(rows[0].summary, /SAVI RATING\nSupply agreement draft, Dec 2026: 2 of 3, Have Jonathan review it first \(Service or supply agreement\)\n- Service or supply agreement: documents of this kind start at 2 of 3\.\n- The usual form was changed/);
   assert.ok(sent.data.copy_for_the_person.includes('SAVI RATING'));
 });
 
 test('a rated dispute keeps its story out of the brief', async () => {
   const { call } = await connect();
   const r = await call('send_inquiry', {
-    ...inquiry, context, document_rating: { kind: 'demand_or_dispute_letter', answers: { ...clean, dispute: 'yes' } },
+    ...inquiry, context, document_ratings: [{ name: 'Demand letter, Dec 1', kind: 'demand_or_dispute_letter', answers: { ...clean, dispute: 'yes' } }],
   });
   assert.equal(r.error, true);
   assert.match(r.text, /dispute/);
+});
+
+test('says what pulled the rating down, and what the person can fix to raise it', async () => {
+  const { call } = await connect();
+  const gaps = (await call('rate_document', { kind: 'nda', answers: { ...clean, gaps_or_mismatches: 'yes' } })).data;
+  assert.equal(gaps.rating, 2);
+  assert.deepEqual(gaps.pulled_down_by, [{ question: 'gaps_or_mismatches', answer: 'yes', to: 2 }]);
+  assert.equal(gaps.if_fixed.rating, 3);
+  assert.match(gaps.if_fixed.do_this[0], /Fill every blank/);
+  assert.equal(gaps.before_you_use, undefined, 'no checklist until it rates 3');
+  // Fixing a blank does not help when a dispute holds it at 1.
+  const both = rate('nda', { ...clean, gaps_or_mismatches: 'yes', dispute: 'yes' });
+  assert.equal(both.rating, 1);
+  assert.equal(both.if_fixed, undefined);
+  // A concern that does not lower the kind's level is a reason, not a pull.
+  assert.deepEqual(rate('lease', { ...clean, gaps_or_mismatches: 'yes' }).pulled_down_by, []);
+});
+
+test('gives a checklist before using a 3 of 3 document, and only then', () => {
+  const nda = rate('nda', clean);
+  assert.ok(nda.before_you_use!.some((c) => /exact legal name/.test(c)));
+  for (const kind of KIND_IDS) {
+    const r = rate(kind, clean);
+    assert.equal(Boolean(r.before_you_use), r.rating === 3, kind);
+  }
+});
+
+test('carries several rated documents into one brief, lowest first', async () => {
+  const rows: InquiryRow[] = [];
+  const { call } = await connect(async (row) => { rows.push(row); });
+  const sent = await call('send_inquiry', {
+    ...inquiry, timeline: 'weeks', summary: 'Wants two documents looked at before a meeting.',
+    document_ratings: [
+      { name: 'Mutual NDA, Dec 2026', kind: 'nda', answers: clean },
+      { name: 'Office lease, Dec 2026', kind: 'lease', answers: clean },
+    ],
+  });
+  assert.equal(sent.error, false, sent.text);
+  assert.match(rows[0].summary, /SAVI RATING: 1 of 3 overall, Hand it to Jonathan\nMutual NDA, Dec 2026: 3 of 3[\s\S]*Office lease, Dec 2026: 1 of 3/);
+  const six = Array.from({ length: 6 }, (_, i) => ({ name: `Doc ${i + 1}`, kind: 'nda', answers: clean }));
+  assert.equal((await call('send_inquiry', { ...inquiry, document_ratings: six })).error, true);
 });

@@ -1,6 +1,6 @@
 ---
 name: rate-document
-description: Give Savi's rating of how much of a lawyer a document needs, from 3 bars (use it on your own) to 1 bar (hand it to Jonathan). Use when the person asks whether they need a lawyer for a document, whether they can use a form or template themselves, whether a document should go to Jonathan, or how risky or routine a document is. Also used at the end of explain-document and inside start-a-matter. The rating comes from fixed rules about the kind of document and a few yes-or-no questions, never from an opinion of the terms.
+description: Read a document and give Savi's rating of how much of a lawyer it needs, from 3 bars (use it on your own) to 1 bar (hand it to Jonathan), with the sections behind each answer, what pulled the rating down, what would raise it, and what to check before using it. Use when the person shares a document or a folder of them and asks whether they need a lawyer, whether they can use a form or template themselves, whether it should go to Jonathan, or how routine it is. Also used by explain-document and start-a-matter. The rating comes from fixed rules, never from an opinion of the terms.
 ---
 
 # Rate a document
@@ -28,39 +28,52 @@ These hold for every Savi skill.
 - **Plain words.** Short sentences. Explain any legal term in the same sentence. No praise, no reassurance, no padding.
 <!-- /ground-rules -->
 
-## 1. Find the kind of document
+## 1. Read the whole document
 
-Pick it from what they shared or described. The kinds, and where each starts, are in [the rating rules](references/rating.md). If it fits none of them, or you are not sure which, it is `other`, which starts at 1. Tell them which kind you picked, in one line, so they can correct it.
+Read all of it before rating: every section, exhibit, schedule and signature block. If they shared several documents, rate each one separately; step 6 says how to show them together. If they only describe a document they do not have yet, rate the kind they need and skip what only the text could answer.
 
-## 2. Ask the questions
+## 2. Find the kind
 
-Ask every question in the rules, in plain words, a few at a time. Take an answer from the document itself when it plainly says so, and tell them where. If they do not know, the answer is "unsure", which counts as yes. Do not skip a question because the kind already starts low.
+Pick it from the document's own title and contents, not from what they call it. The kinds, and where each starts, are in [the rating rules](references/rating.md). Say which kind you picked and quote the words that told you, such as its title, in one line, so they can correct you. If it fits none of them, or two, it is `other`, which starts at 1.
 
-## 3. Work out the rating
+## 3. Answer what the document answers
 
-Call `rate_document` in the Savi connector with the kind and every answer, and give its result as it comes back.
+Go through the eight questions in the rules. For each one the text plainly settles, record the answer and the section that settles it:
 
-Without the connector, use the rules yourself: start at the kind's level, and every concern answered yes or unsure lowers it to that concern's level if it is lower. A rating never goes up.
+- **Gaps or mismatches:** blanks, "[ ]" or "TBD", exhibits it mentions but does not include, a party named two ways, numbers that disagree. Quote each one with its section.
+- **Changed or custom terms:** for a kind that has a published or usual form, a clause that is not in it or reads differently. Quote the clause and say only that it was added or changed. Never call it good, bad, unusual or one-sided.
+- **More than two sides:** count the parties in the opening paragraph and the signature blocks.
+- **Changes an existing agreement:** an amendment, a termination, or "supersedes" or "notwithstanding" pointing at another agreement.
+- **Signer unclear:** a signature block with no name or title, or a party whose legal name does not match how it signs.
+- **Dispute or a date:** a demand, a notice of breach, a court caption, or a response date printed on the paper.
 
-## 4. Show it
+If the text does not settle a question, it is the person's to answer. Never answer for them from a guess.
 
-Lead with the meter and the label, then the reasons, then what to do next, then the note. Like this:
+## 4. Ask only what is left
 
-> **Savi's rating: ■■□ 2 of 3, Have Jonathan review it first**
->
-> - Confidentiality agreement (NDA): documents of this kind start at 3 of 3.
-> - The usual form was changed, or it has terms written just for this deal.
->
-> Next: Savi can collect the context and send Jonathan a brief asking for a review.
->
-> This rating comes from fixed rules about the kind of document and the answers above. It is not legal advice, and it does not say whether the terms are fair, usual or safe to sign.
+Ask the remaining questions together, in plain words, in one message, numbered so they can answer quickly. Usually these are: whether anyone is disagreeing or has a lawyer, whether money has moved or shares have issued, whether a date is close, and anything step 3 could not settle. "Not sure" is a fine answer and counts as yes.
 
-**At 3 of 3,** add what to check before they use it: every name, date and amount against their own records, every blank filled, and every attachment present. Offer `explain-document` if they have not read it with Savi yet, and say they can still send it to Jonathan.
+## 5. Work out the rating
 
-**At 2 or 1,** offer `start-a-matter` to send Jonathan a brief. Keep the kind and the answers, so the rating goes into the brief.
+Call `rate_document` in the Savi connector with the kind and all eight answers, once per document. Send it no text from the document.
+
+Without the connector, use the rules yourself: start at the kind's level, and every concern answered yes or unsure lowers it to that concern's level if it is lower. A rating never goes up. What can be fixed, and the checklist before using it, are in the rules too.
+
+## 6. Show it
+
+Give the result in this order. Leave out any part that is empty.
+
+1. **The rating.** The meter and the label on one line, like **Savi's rating: ■■□ 2 of 3, Have Jonathan review it first**.
+2. **What pulled it down.** For each item in `pulled_down_by`, the question in a few words, then the section and the quoted words behind the answer, or "you said" or "not known yet".
+3. **What would raise it.** When `if_fixed` is present: the steps in `do_this`, the rating it would reach, and an offer to rate it again once they are done. Offer to list every blank and mismatch you found, with sections, so they can fix them in one pass. Never offer to fill them in or rewrite anything.
+4. **Before you use it.** At 3 of 3, the `before_you_use` list as a checklist. Tick off what the document already shows, citing the section, and leave the rest for them to confirm.
+5. **Next.** At 3 of 3, offer `explain-document` if they have not read it with Savi, and say they can still send it to Jonathan. At 2 or 1, offer `start-a-matter`, and say the rating will go into the brief.
+6. **The note**, exactly as returned.
+
+For several documents, open with a table: document, kind, rating. Then say which one decides what happens next: the lowest. Then give parts 2 to 4 for each document that is below 3 or has something to fix, shortest first.
 
 ## What the rating is not
 
 - It is not a review of the terms. If they ask "but is it a good deal?", that is a question for Jonathan.
 - It is not about a draft Savi wrote. Savi does not draft legal documents today. First drafts from Jonathan's own baseline are planned and not available yet.
-- If the facts change, or the other side sends a new version, rate it again.
+- If the facts change, or a new version arrives, rate it again from step 1.

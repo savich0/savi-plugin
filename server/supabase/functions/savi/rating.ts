@@ -29,7 +29,7 @@ export const LEVELS: Record<Level, { meter: string; label: string; meaning: stri
     meter: '■■□',
     label: 'Have Jonathan review it first',
     meaning:
-      'The document makes choices with legal consequences. Fill it in or gather it, then have a lawyer review it before you sign it or send it.',
+      'Have a lawyer review it before you sign it or send it. Documents like this make choices with legal consequences, or something in this one needs a second look.',
     next: 'Savi can collect the context and send Jonathan a brief asking for a review.',
   },
   1: {
@@ -68,22 +68,54 @@ export const KIND_IDS = [
 ] as const;
 export type KindId = (typeof KIND_IDS)[number];
 
-export const KINDS: Record<KindId, { label: string; examples: string; level: Level }> = {
-  nda: { label: 'Confidentiality agreement (NDA)', examples: 'A mutual or one-way NDA between two parties', level: 3 },
+/** `check` lists what to confirm before using a 3-of-3 document on your own. It describes, it does not judge. */
+export const KINDS: Record<KindId, { label: string; examples: string; level: Level; check?: string[] }> = {
+  nda: {
+    label: 'Confidentiality agreement (NDA)', examples: 'A mutual or one-way NDA between two parties', level: 3,
+    check: [
+      'Each party’s exact legal name, as on its formation documents, and the same everywhere it appears',
+      'Whether it is mutual or one-way, and that this matches who is sharing',
+      'The purpose of sharing, in words that fit what you are actually discussing',
+      'How long confidentiality lasts, and the date it starts',
+      'Which state’s law it names, and the address for notices',
+      'Who signs for each side, with their title',
+    ],
+  },
   routine_consent: {
     label: 'Routine board or owner consent',
     examples: 'An annual consent, electing an officer or director, consenting to notices by email',
     level: 3,
+    check: [
+      'The company’s exact legal name and state, as on its certificate of formation',
+      'Every director or owner who must sign, by name, matching the company’s records',
+      'The names, titles and dates in each resolution',
+      'Whether the bylaws or operating agreement require anything more, such as notice or a meeting',
+      'Where the signed copy will be kept with the company’s records',
+    ],
   },
   ip_assignment: {
     label: 'Invention or IP assignment to the company',
     examples: 'A founder or employee assigning what they built to the company',
     level: 3,
+    check: [
+      'The person’s and the company’s exact legal names',
+      'That the description or list of what is assigned covers everything they built for the company',
+      'Any earlier inventions the person keeps, listed by name',
+      'Whether the person worked somewhere else while building it',
+      'Who signs for the company, with their title',
+    ],
   },
   standard_safe: {
     label: 'SAFE on the published standard form',
     examples: 'A post-money SAFE with only the cap, discount or MFN filled in, and no side letter',
     level: 3,
+    check: [
+      'That the text matches the published form word for word, apart from the blanks',
+      'The company’s and the investor’s exact legal names, and the state of incorporation',
+      'The purchase amount, valuation cap and discount, written the same way everywhere',
+      'That the board has approved the SAFE, and the cap table is updated',
+      'Who signs for the company, with their title',
+    ],
   },
   offer_letter: { label: 'Offer letter or employment agreement', examples: 'Hiring an employee, with or without equity', level: 2 },
   contractor_agreement: {
@@ -167,7 +199,8 @@ export const CONCERN_IDS = [
 export type ConcernId = (typeof CONCERN_IDS)[number];
 
 /** Each concern lowers the rating to at most `cap`. */
-export const CONCERNS: Record<ConcernId, { question: string; cap: Level; why: string }> = {
+/** `fix`, when present, is something the person can do themselves; once it is done, the answer becomes no. */
+export const CONCERNS: Record<ConcernId, { question: string; cap: Level; why: string; fix?: string }> = {
   dispute: {
     question: 'Is anyone disagreeing, threatening to sue, or represented by a lawyer on this?',
     cap: 1,
@@ -202,11 +235,13 @@ export const CONCERNS: Record<ConcernId, { question: string; cap: Level; why: st
     question: 'Does it have blanks, missing attachments, or names and numbers that do not match?',
     cap: 2,
     why: 'It has blanks, missing attachments, or names and numbers that do not match.',
+    fix: 'Fill every blank, attach every exhibit and schedule it mentions, and make each name and number match its source.',
   },
   signer_unclear: {
     question: 'Is it unclear who can sign it, or who the parties are?',
     cap: 2,
     why: 'It is not clear who can sign it or who the parties are.',
+    fix: 'Confirm each party’s exact legal name from its formation documents, and who has authority to sign for it.',
   },
 };
 
@@ -220,7 +255,14 @@ export interface Rating {
   label: string;
   kind: string;
   meaning: string;
+  /** Every reason, the kind first. */
   why: string[];
+  /** The answers that lowered the rating below where the kind starts. */
+  pulled_down_by: { question: ConcernId; answer: 'yes' | 'unsure'; to: Level }[];
+  /** What the rating would be once the person fixes what they can fix themselves, if that is higher. */
+  if_fixed?: { rating: Level; label: string; do_this: string[] };
+  /** At 3 of 3: what to confirm before using it. */
+  before_you_use?: string[];
   next: string;
   not_advice: string;
 }
@@ -228,22 +270,46 @@ export interface Rating {
 export const NOT_ADVICE =
   'This rating comes from fixed rules about the kind of document and the answers above. It is not legal advice, and it does not say whether the terms are fair, usual or safe to sign.';
 
+function levelOf(kind: KindId, answers: Partial<Record<ConcernId, Answer>>, skip: (id: ConcernId) => boolean = () => false): Level {
+  let level: Level = KINDS[kind].level;
+  for (const id of CONCERN_IDS) {
+    if (skip(id) || (answers[id] ?? 'unsure') === 'no') continue;
+    if (CONCERNS[id].cap < level) level = CONCERNS[id].cap;
+  }
+  return level;
+}
+
 /** Rates a document. Pure and deterministic, so the same answers always give the same rating. */
 export function rate(kind: KindId, answers: Partial<Record<ConcernId, Answer>>): Rating {
   const k = KINDS[kind];
-  let level: Level = k.level;
+  const level = levelOf(kind, answers);
   const why = [
     kind === 'other'
       ? 'Savi could not place it among the kinds it knows, so a lawyer should look.'
       : `${k.label}: documents of this kind start at ${k.level} of 3.`,
   ];
+  const pulled: Rating['pulled_down_by'] = [];
+  const fixes: string[] = [];
   for (const id of CONCERN_IDS) {
     const answer = answers[id] ?? 'unsure';
     if (answer === 'no') continue;
     const c = CONCERNS[id];
-    if (c.cap < level) level = c.cap;
     why.push(answer === 'unsure' ? `Not known yet, so treated as yes: ${c.question}` : c.why);
+    if (c.cap < k.level) pulled.push({ question: id, answer, to: c.cap });
+    if (c.fix) fixes.push(c.fix);
   }
+  const fixedLevel = levelOf(kind, answers, (id) => Boolean(CONCERNS[id].fix));
   const l = LEVELS[level];
-  return { rating: level, out_of: 3, meter: l.meter, label: l.label, kind: k.label, meaning: l.meaning, why, next: l.next, not_advice: NOT_ADVICE };
+  return {
+    rating: level, out_of: 3, meter: l.meter, label: l.label, kind: k.label, meaning: l.meaning, why,
+    pulled_down_by: pulled,
+    ...(fixedLevel > level ? { if_fixed: { rating: fixedLevel, label: LEVELS[fixedLevel].label, do_this: fixes } } : {}),
+    ...(level === 3 && k.check ? { before_you_use: k.check } : {}),
+    next: l.next, not_advice: NOT_ADVICE,
+  };
+}
+
+/** The lowest rating of several documents, which is the one that decides what happens next. */
+export function overall(ratings: Rating[]): Level {
+  return ratings.reduce<Level>((low, r) => (r.rating < low ? r.rating : low), 3);
 }

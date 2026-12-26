@@ -8,7 +8,7 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { AREA_IDS, AREAS, PRACTICE } from './practice.ts';
-import { ANSWERS, CONCERN_IDS, CONCERNS, KIND_IDS, KINDS, rate } from './rating.ts';
+import { ANSWERS, CONCERN_IDS, CONCERNS, KIND_IDS, KINDS, LEVELS, overall, rate } from './rating.ts';
 
 export const VERSION = '1.2.0';
 
@@ -115,7 +115,9 @@ export const inquiryInput = z.object({
     'Two to five neutral sentences: what they need and any date that matters. No admissions, no strategy, no private numbers, and nothing you inferred.',
   ),
   context: contextInput.optional(),
-  document_rating: ratingInput.optional().describe('The same kind and answers given to rate_document, if a document was rated. The rating is worked out again here and added to the brief.'),
+  document_ratings: z.array(ratingInput.extend({
+    name: line(120).min(2).describe('The document’s name and date, as listed under documents'),
+  })).max(5).optional().describe('Each document rated with rate_document, with the same kind and answers. The connector works each rating out again and adds them to the brief.'),
   heard_about_from: line(150).optional().describe('How they heard about Jonathan, if they said'),
   person_approved_this_text: z.literal(true).describe(
     'True only if you showed the person every field and every item word for word and they told you to send it.',
@@ -131,14 +133,19 @@ function compose(input: z.infer<typeof inquiryInput>): { row: InquiryRow } | { r
   if (input.client_type === 'business' && !input.organization) {
     return { refused: 'Ask for the business’s exact legal name.' };
   }
-  if (c?.facts?.length && (c.is_dispute || input.practice_area === 'constitutional' || input.document_rating?.answers.dispute === 'yes')) {
+  const rated = input.document_ratings ?? [];
+  if (c?.facts?.length && (c.is_dispute || input.practice_area === 'constitutional' || rated.some((d) => d.answers.dispute === 'yes'))) {
     return { refused: 'This is a dispute, so take out the facts and send only names, documents and dates. An account written before the conflict check can end up in front of the other side. The person can tell Jonathan the rest on the call.' };
   }
   const list = (title: string, items?: string[]) => (items?.length ? `${title}\n${items.map((i) => `- ${i}`).join('\n')}` : '');
-  const r = input.document_rating && rate(input.document_rating.kind, input.document_rating.answers);
+  const ratings = rated.map((d) => ({ name: d.name, ...rate(d.kind, d.answers) }));
+  const low = overall(ratings);
   const summary = [
     input.summary,
-    r && `SAVI RATING\n${r.rating} of 3, ${r.label} (${r.kind})\n${r.why.map((w) => `- ${w}`).join('\n')}`,
+    ratings.length && [
+      `SAVI RATING${ratings.length > 1 ? `: ${low} of 3 overall, ${LEVELS[low].label}` : ''}`,
+      ...ratings.map((r) => `${r.name}: ${r.rating} of 3, ${r.label} (${r.kind})\n${r.why.map((w) => `- ${w}`).join('\n')}`),
+    ].join('\n'),
     c?.wants && `WHAT THEY WANT\n${c.wants}`,
     list('FACTS', c?.facts?.map((f) => `${f.fact} (${f.source})`)),
     list('DOCUMENTS', c?.documents),
@@ -202,7 +209,7 @@ function createServer(save: SaveInquiry, log: (message: string) => void): McpSer
   server.registerTool('rate_document', {
     title: 'Rate a document',
     description:
-      'Rates how much of a lawyer a document needs, on fixed rules: 3 of 3 means people usually use this kind on their own once names, dates and amounts are right; 2 means have Jonathan review it before signing or sending; 1 means hand it to Jonathan. Use it when the person has a document, needs one, or asks whether they need a lawyer for it. Ask the person every question first. Give the result as returned, with its reasons and its note.',
+      'Rates how much of a lawyer a document needs, on fixed rules: 3 of 3 means people usually use this kind on their own once names, dates and amounts are right; 2 means have Jonathan review it before signing or sending; 1 means hand it to Jonathan. Use it when the person has a document, needs one, or asks whether they need a lawyer for it. Answer each question from the document where it plainly says, and ask the person the rest; call it once per document. Give the result as returned: the reasons, pulled_down_by with the section behind each, if_fixed when present, before_you_use at 3 of 3, and the note. Send it no document text.',
     inputSchema: ratingInput,
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   }, ({ kind, answers }) => reply({ ...rate(kind, answers) }));

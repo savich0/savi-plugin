@@ -7,7 +7,7 @@ Start at the kind's level. Every concern answered yes or unsure lowers the ratin
 ## Levels
 
 - **3 of 3 ■■■ Use it on your own.** A routine document. People usually use documents like this without a lawyer, once every name, date and amount is right. Next: Check every name, date and amount against your own records, and fill every blank. If anything in it surprises you, or the other side changes it, ask Savi to rate it again. You can still send it to Jonathan if you would like a lawyer to look.
-- **2 of 3 ■■□ Have Jonathan review it first.** The document makes choices with legal consequences. Fill it in or gather it, then have a lawyer review it before you sign it or send it. Next: Savi can collect the context and send Jonathan a brief asking for a review.
+- **2 of 3 ■■□ Have Jonathan review it first.** Have a lawyer review it before you sign it or send it. Documents like this make choices with legal consequences, or something in this one needs a second look. Next: Savi can collect the context and send Jonathan a brief asking for a review.
 - **1 of 3 ■□□ Hand it to Jonathan.** The document is the product of legal judgment about your situation, or something about it needs a lawyer now. Do not sign it, send it or answer it before a lawyer has looked. Next: Savi can collect the context and send Jonathan a brief now.
 
 ## Kinds of document, and where each starts
@@ -50,6 +50,48 @@ Start at the kind's level. Every concern answered yes or unsure lowers the ratin
 | `changed_or_custom_terms`: Has the other side changed the usual form, or does it have terms written just for this deal? | 2 |
 | `gaps_or_mismatches`: Does it have blanks, missing attachments, or names and numbers that do not match? | 2 |
 | `signer_unclear`: Is it unclear who can sign it, or who the parties are? | 2 |
+
+## What the person can fix themselves
+
+Once one of these is done, the answer to its question becomes no.
+
+- `gaps_or_mismatches`: Fill every blank, attach every exhibit and schedule it mentions, and make each name and number match its source.
+- `signer_unclear`: Confirm each party’s exact legal name from its formation documents, and who has authority to sign for it.
+
+## What to check before using a 3 of 3 document
+
+**Confidentiality agreement (NDA)**
+
+- Each party’s exact legal name, as on its formation documents, and the same everywhere it appears
+- Whether it is mutual or one-way, and that this matches who is sharing
+- The purpose of sharing, in words that fit what you are actually discussing
+- How long confidentiality lasts, and the date it starts
+- Which state’s law it names, and the address for notices
+- Who signs for each side, with their title
+
+**Routine board or owner consent**
+
+- The company’s exact legal name and state, as on its certificate of formation
+- Every director or owner who must sign, by name, matching the company’s records
+- The names, titles and dates in each resolution
+- Whether the bylaws or operating agreement require anything more, such as notice or a meeting
+- Where the signed copy will be kept with the company’s records
+
+**Invention or IP assignment to the company**
+
+- The person’s and the company’s exact legal names
+- That the description or list of what is assigned covers everything they built for the company
+- Any earlier inventions the person keeps, listed by name
+- Whether the person worked somewhere else while building it
+- Who signs for the company, with their title
+
+**SAFE on the published standard form**
+
+- That the text matches the published form word for word, apart from the blanks
+- The company’s and the investor’s exact legal names, and the state of incorporation
+- The purchase amount, valuation cap and discount, written the same way everywhere
+- That the board has approved the SAFE, and the cap table is updated
+- Who signs for the company, with their title
 
 ## The note that goes with every rating
 
