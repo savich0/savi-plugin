@@ -45,10 +45,8 @@ test('drafting is never described to clients without saying it is not available 
 });
 
 test('nothing shipped to clients contains private material', () => {
-  // FalloneSV is named once, in the practice facts, as it is on the website.
-  const allowed = 'FalloneSV (Fallone, PLLC)';
   for (const file of files(plugin)) {
-    const text = readFileSync(file, 'utf8').replaceAll(allowed, '');
+    const text = readFileSync(file, 'utf8');
     assert.doesNotMatch(text, /fallone|savi firm|dropbox|binder|service_role|sb_secret|eyJ[\w-]{20}/i, file);
   }
 });

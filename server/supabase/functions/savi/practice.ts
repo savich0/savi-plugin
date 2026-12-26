@@ -47,7 +47,6 @@ export const AREAS: Record<AreaId, Area> = {
     label: 'Corporate and startup',
     covers:
       'Forming a company, bylaws and operating agreements, board and owner approvals, SAFEs, convertible notes, priced rounds, cap tables, and commercial agreements for growing companies.',
-    note: 'Corporate matters are handled through FalloneSV (Fallone, PLLC), the startup and venture capital law firm where Jonathan practices.',
     documents: [
       'Certificate of formation or incorporation, with every amendment: the exact legal name, state and share classes',
       'Bylaws, or the operating agreement for an LLC',

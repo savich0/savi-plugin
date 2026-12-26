@@ -15,7 +15,7 @@
 
 ## What the practice handles
 
-- **Corporate and startup.** Forming a company, bylaws and operating agreements, board and owner approvals, SAFEs, convertible notes, priced rounds, cap tables, and commercial agreements for growing companies. Corporate matters are handled through FalloneSV (Fallone, PLLC), the startup and venture capital law firm where Jonathan practices.
+- **Corporate and startup.** Forming a company, bylaws and operating agreements, board and owner approvals, SAFEs, convertible notes, priced rounds, cap tables, and commercial agreements for growing companies.
 - **Constitutional law.** Claims against government action: speech, religion and assembly, due process and equal protection, search and seizure, and challenges to regulation and agency action.
 - **Contracts.** Drafting, reviewing and negotiating agreements, and problems under an agreement already signed.
 - **AI governance for law firms.** AI use and supervision policies, ethics review, source-grounded drafting workflows, and training for attorneys and staff.

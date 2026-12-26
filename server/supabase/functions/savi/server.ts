@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { AREA_IDS, AREAS, PRACTICE } from './practice.ts';
 import { ANSWERS, CONCERN_IDS, CONCERNS, KIND_IDS, KINDS, LEVELS, overall, rate } from './rating.ts';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 
 export const TIMELINES = ['urgent', 'weeks', 'months', 'exploring'] as const;
 export const SUMMARY_MAX = 1500;

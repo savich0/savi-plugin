@@ -6,7 +6,7 @@ One section for each kind of matter. Ask for the documents first. If something u
 
 ## Corporate and startup
 
-Forming a company, bylaws and operating agreements, board and owner approvals, SAFEs, convertible notes, priced rounds, cap tables, and commercial agreements for growing companies. Corporate matters are handled through FalloneSV (Fallone, PLLC), the startup and venture capital law firm where Jonathan practices.
+Forming a company, bylaws and operating agreements, board and owner approvals, SAFEs, convertible notes, priced rounds, cap tables, and commercial agreements for growing companies.
 
 **Raise first**
 
