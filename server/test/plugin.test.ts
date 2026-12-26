@@ -36,6 +36,14 @@ test('every skill has a name that matches its folder, a description that fits, a
   }
 });
 
+test('drafting is never described to clients without saying it is not available yet', () => {
+  for (const file of files(plugin).filter((f) => f.endsWith('.md') || f.endsWith('.json'))) {
+    for (const part of readFileSync(file, 'utf8').split(/\n+/)) {
+      if (/first drafts?/i.test(part)) assert.match(part, /not available yet/i, `${file}: ${part}`);
+    }
+  }
+});
+
 test('nothing shipped to clients contains private material', () => {
   // FalloneSV is named once, in the practice facts, as it is on the website.
   const allowed = 'FalloneSV (Fallone, PLLC)';

@@ -14,9 +14,11 @@ export const PRACTICE = {
   website: `${SITE}/`,
   inquiry_form: `${SITE}/work-with-me.html`,
   reply_time: 'Jonathan reviews every inquiry personally and usually replies within two business days.',
+  how_savi_works:
+    'Savi is an agent that collects context. It asks what is going on, organizes the answers, and hands Jonathan a short brief that the person approves first. The plan is for Savi to also give people a first draft from Jonathan’s own baseline when a matter is simple enough. That part is not available yet, so today everything goes to Jonathan.',
   how_it_works: [
-    'Inquiry: who you are, who else is involved, and what you need, in a few sentences.',
-    'Conflict check: before discussing details, Jonathan confirms that there is no conflict.',
+    'Brief: who you are, who else is involved, what you need, and the context Savi collected with you.',
+    'Conflict check: before going further, Jonathan confirms that there is no conflict.',
     'Consultation: goals, options, timing and cost.',
     'Engagement letter: scope and fees are confirmed in writing before work begins.',
   ],
@@ -28,7 +30,7 @@ export const PRACTICE = {
     'What someone types into an AI assistant may not be protected by attorney-client privilege, even if they later share it with a lawyer.',
 } as const;
 
-export const AREA_IDS = ['corporate', 'constitutional', 'contracts', 'general', 'ai_governance', 'other'] as const;
+export const AREA_IDS = ['corporate', 'constitutional', 'contracts', 'ai_governance', 'other'] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
 export interface Area {
@@ -115,29 +117,6 @@ export const AREAS: Record<AreaId, Area> = {
       'A renewal or cancellation date is coming up',
     ],
   },
-  general: {
-    label: 'General practice',
-    covers:
-      'Everyday legal needs for individuals and small businesses: business and regulatory questions, demand letters and disputes before a lawsuit, compliance questions, and referrals.',
-    documents: [
-      'Every letter, notice or email received about it, with the date it arrived',
-      'Any agreement, receipt, license or permit involved',
-      'Photos and messages, kept exactly as they are',
-      'Anything you have already sent in reply',
-    ],
-    facts: [
-      'Who is involved, by full name',
-      'What happened, in order, with dates',
-      'How much money is at stake, if any',
-      'What has already been tried',
-      'What result you want',
-    ],
-    time_sensitive: [
-      'Court papers of any kind',
-      'A letter or notice that asks for a response by a date',
-      'A notice about housing, wages, a license or a government benefit',
-    ],
-  },
   ai_governance: {
     label: 'AI governance for law firms',
     covers:
@@ -161,8 +140,15 @@ export const AREAS: Record<AreaId, Area> = {
   other: {
     label: 'Something else',
     covers: 'Anything that does not fit the other areas. Jonathan will say whether it is a fit or refer it.',
-    documents: ['Every letter, notice, agreement or email about it'],
+    documents: [
+      'Every letter, notice, agreement or email about it, with the date it arrived',
+      'Anything you have already sent in reply',
+    ],
     facts: ['Who is involved, by full name', 'What happened or what is planned, with dates', 'What result you want'],
-    time_sensitive: ['Anything with a date on it, especially court papers or a notice'],
+    time_sensitive: [
+      'Court papers of any kind',
+      'A letter or notice that asks for a response by a date',
+      'A notice about housing, wages, a license or a government benefit',
+    ],
   },
 };

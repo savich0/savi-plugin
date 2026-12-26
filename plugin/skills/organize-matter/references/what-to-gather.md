@@ -84,31 +84,6 @@ Drafting, reviewing and negotiating agreements, and problems under an agreement 
 - What worries you most about it
 - When the other side expects an answer
 
-## General practice
-
-Everyday legal needs for individuals and small businesses: business and regulatory questions, demand letters and disputes before a lawsuit, compliance questions, and referrals.
-
-**Raise first**
-
-- Court papers of any kind
-- A letter or notice that asks for a response by a date
-- A notice about housing, wages, a license or a government benefit
-
-**Documents**
-
-- Every letter, notice or email received about it, with the date it arrived
-- Any agreement, receipt, license or permit involved
-- Photos and messages, kept exactly as they are
-- Anything you have already sent in reply
-
-**Facts to know**
-
-- Who is involved, by full name
-- What happened, in order, with dates
-- How much money is at stake, if any
-- What has already been tried
-- What result you want
-
 ## AI governance for law firms
 
 AI use and supervision policies, ethics review, source-grounded drafting workflows, and training for attorneys and staff.
@@ -139,11 +114,14 @@ Anything that does not fit the other areas. Jonathan will say whether it is a fi
 
 **Raise first**
 
-- Anything with a date on it, especially court papers or a notice
+- Court papers of any kind
+- A letter or notice that asks for a response by a date
+- A notice about housing, wages, a license or a government benefit
 
 **Documents**
 
-- Every letter, notice, agreement or email about it
+- Every letter, notice, agreement or email about it, with the date it arrived
+- Anything you have already sent in reply
 
 **Facts to know**
 

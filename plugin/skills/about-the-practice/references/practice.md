@@ -7,6 +7,7 @@
 - **Website:** <https://savich0.github.io/github.io/>
 - **Inquiry form:** <https://savich0.github.io/github.io/work-with-me.html>
 - **Replies:** Jonathan reviews every inquiry personally and usually replies within two business days.
+- **How Savi works:** Savi is an agent that collects context. It asks what is going on, organizes the answers, and hands Jonathan a short brief that the person approves first. The plan is for Savi to also give people a first draft from Jonathan’s own baseline when a matter is simple enough. That part is not available yet, so today everything goes to Jonathan.
 - **Fees:** Fees are not published. Jonathan confirms scope and fees in writing before work begins.
 - **Outside Texas:** If another state’s law governs, Jonathan will say so and help where possible, or point to someone who can.
 - **Relationship:** Using Savi or sending an inquiry does not create an attorney-client relationship. One begins only after a conflict check and a signed engagement letter.
@@ -17,13 +18,12 @@
 - **Corporate and startup.** Forming a company, bylaws and operating agreements, board and owner approvals, SAFEs, convertible notes, priced rounds, cap tables, and commercial agreements for growing companies. Corporate matters are handled through FalloneSV (Fallone, PLLC), the startup and venture capital law firm where Jonathan practices.
 - **Constitutional law.** Claims against government action: speech, religion and assembly, due process and equal protection, search and seizure, and challenges to regulation and agency action.
 - **Contracts.** Drafting, reviewing and negotiating agreements, and problems under an agreement already signed.
-- **General practice.** Everyday legal needs for individuals and small businesses: business and regulatory questions, demand letters and disputes before a lawsuit, compliance questions, and referrals.
 - **AI governance for law firms.** AI use and supervision policies, ethics review, source-grounded drafting workflows, and training for attorneys and staff.
 - **Something else.** Anything that does not fit the other areas. Jonathan will say whether it is a fit or refer it.
 
 ## How an engagement starts
 
-1. Inquiry: who you are, who else is involved, and what you need, in a few sentences.
-2. Conflict check: before discussing details, Jonathan confirms that there is no conflict.
+1. Brief: who you are, who else is involved, what you need, and the context Savi collected with you.
+2. Conflict check: before going further, Jonathan confirms that there is no conflict.
 3. Consultation: goals, options, timing and cost.
 4. Engagement letter: scope and fees are confirmed in writing before work begins.

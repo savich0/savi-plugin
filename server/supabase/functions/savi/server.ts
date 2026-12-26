@@ -1,18 +1,19 @@
 // The Savi connector: a small, stateless MCP server.
 //
-// It can do three things: describe the practice, list what to have ready for a
-// kind of matter, and deliver one short inquiry. It cannot read inquiries back,
-// and it holds no client record. An inquiry is written with the same public key
+// It can describe the practice, list the context to collect for a kind of matter,
+// and deliver one brief. It cannot read briefs back, and it holds no client record. A brief is written with the same public key
 // and the same database rules as the form on the website, so the connector has no
 // more access than any visitor to the site.
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { AREA_IDS, AREAS, PRACTICE } from './practice.ts';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 export const TIMELINES = ['urgent', 'weeks', 'months', 'exploring'] as const;
 export const SUMMARY_MAX = 1500;
+/** The most the database accepts in the summary column, which holds the whole brief. */
+export const BRIEF_MAX = 3000;
 
 /** One row of the website's intake_submissions table. */
 export interface InquiryRow {
@@ -33,13 +34,15 @@ export interface InquiryRow {
 /** Saves an inquiry. Throws if it was not saved. */
 export type SaveInquiry = (row: InquiryRow) => Promise<void>;
 
-const INSTRUCTIONS = `Savi is the client assistant for the law practice of Jonathan G. Savich, an attorney licensed in Texas. Use these tools when the person asks about Jonathan or the practice, wants to know what to have ready, or wants to contact Jonathan about a legal matter.
+const INSTRUCTIONS = `Savi is an agent that collects context for the law practice of Jonathan G. Savich, an attorney licensed in Texas. Use these tools when the person has a legal matter for Jonathan, wants to know what to have ready, or asks about Jonathan or the practice.
 
-You are the person's assistant, not a lawyer. Do not give legal advice: no opinion on what the law requires, whether a term is fair, enforceable or safe to sign, when a legal deadline falls, or who would win. Say that the question is for Jonathan.
+Your job is to collect the context Jonathan needs, one short question at a time, and hand it over as a brief. You are not a lawyer. Do not give legal advice: no opinion on what the law requires, whether a term is fair, enforceable or safe to sign, when a legal deadline falls, or who would win. Do not draft legal documents. Say that those are for Jonathan.
 
 Tell the person once, early: there is no attorney-client relationship until Jonathan has checked for conflicts and both sides have signed an engagement letter, and what they type to an AI assistant may not be privileged.
 
-An inquiry is short on purpose. Jonathan has to check for conflicts before hearing details, so gather only who the person is, everyone else involved by name, the state, the timing, and two or three neutral sentences on what they need. Leave out admissions, strategy, and anything they would only tell a lawyer. Never include Social Security, bank or card numbers, passwords or medical details.`;
+Names come first, because Jonathan has to check for conflicts: who the person is and everyone else involved. Then the outcome they want, the documents that exist, the dates printed on them, and what is still open. For a deal or a business matter, add the plain facts Jonathan would need to start. For a dispute, stop at names, documents and dates, and leave the story for the call. Leave out admissions, strategy, anything confidential, and Social Security, bank or card numbers, passwords and medical details.
+
+Show the person the whole brief word for word, and call send_inquiry with exactly that text only after a clear yes. Pass nothing to it before then. If a court paper or a response date is close, send what you have now.`;
 
 const LONG_DIGITS = /\b(?:\d[ -]?){13,19}\b/g;
 
@@ -70,6 +73,18 @@ const problem = (text: string) => ({ content: [{ type: 'text' as const, text }],
 
 const line = (max: number) => z.string().trim().max(max);
 
+const contextInput = z.object({
+  is_dispute: z.boolean().describe('True for a lawsuit, a threat of one, an investigation, a claim against the government, or an argument heading that way'),
+  wants: line(300).optional().describe('The outcome they want, in their words'),
+  facts: z.array(z.object({
+    fact: line(240).min(3).describe('One plain fact, with names, numbers and dates exactly as given'),
+    source: line(100).min(2).describe('The document and section it came from, or "client said"'),
+  })).max(12).optional().describe('What Jonathan needs to start on a deal or business matter. Leave out for a dispute.'),
+  documents: z.array(line(200).min(3)).max(12).optional().describe('What exists: name, date, and whether it is signed or a draft. Names only, not contents.'),
+  dates: z.array(line(200).min(3)).max(8).optional().describe('Each date that matters and what it is, exactly as the paper states it'),
+  open_questions: z.array(line(200).min(3)).max(8).optional().describe('What nobody knows yet, where two sources disagree, and what they want to ask Jonathan'),
+}).describe('The context collected with the person');
+
 export const inquiryInput = z.object({
   full_name: line(200).min(2).describe('The person’s full name'),
   email: line(254).regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, 'is not a complete email address').describe('Where Jonathan should reply'),
@@ -85,14 +100,65 @@ export const inquiryInput = z.object({
   summary: line(SUMMARY_MAX).min(10).describe(
     'Two to five neutral sentences: what they need and any date that matters. No admissions, no strategy, no private numbers, and nothing you inferred.',
   ),
+  context: contextInput.optional(),
   heard_about_from: line(150).optional().describe('How they heard about Jonathan, if they said'),
   person_approved_this_text: z.literal(true).describe(
-    'True only if you showed the person every field exactly as it will be sent and they told you to send it.',
+    'True only if you showed the person every field and every item word for word and they told you to send it.',
   ),
   person_understands_no_relationship: z.literal(true).describe(
     'True only if the person confirmed they understand that sending this does not create an attorney-client relationship, and that they should not send confidential information until an engagement is confirmed.',
   ),
 });
+
+/** The database row for a brief, or the reason it cannot be sent. */
+function compose(input: z.infer<typeof inquiryInput>): { row: InquiryRow } | { refused: string } {
+  const c = input.context;
+  if (input.client_type === 'business' && !input.organization) {
+    return { refused: 'Ask for the business’s exact legal name.' };
+  }
+  if (c?.facts?.length && (c.is_dispute || input.practice_area === 'constitutional')) {
+    return { refused: 'This is a dispute, so take out the facts and send only names, documents and dates. An account written before the conflict check can end up in front of the other side. The person can tell Jonathan the rest on the call.' };
+  }
+  const list = (title: string, items?: string[]) => (items?.length ? `${title}\n${items.map((i) => `- ${i}`).join('\n')}` : '');
+  const summary = [
+    input.summary,
+    c?.wants && `WHAT THEY WANT\n${c.wants}`,
+    list('FACTS', c?.facts?.map((f) => `${f.fact} (${f.source})`)),
+    list('DOCUMENTS', c?.documents),
+    list('DATES', c?.dates),
+    list('STILL OPEN', c?.open_questions),
+  ].filter(Boolean).join('\n\n');
+  if (summary.length > BRIEF_MAX) {
+    return { refused: `The brief is ${summary.length - BRIEF_MAX} characters too long. Keep what Jonathan needs to start, and hold the rest for the call.` };
+  }
+  const row: InquiryRow = {
+    full_name: input.full_name,
+    email: input.email,
+    phone: input.phone || null,
+    client_type: input.client_type,
+    organization: input.client_type === 'business' ? input.organization! : null,
+    jurisdiction: input.jurisdiction,
+    practice_area: input.practice_area,
+    other_parties: input.other_parties,
+    timeline: input.timeline ?? null,
+    summary,
+    referral_source: ['Savi for Claude', input.heard_about_from].filter(Boolean).join(': '),
+    acknowledged_no_relationship: true,
+  };
+  const found = privateNumber(Object.values(row).filter((v) => typeof v === 'string').join('\n'));
+  return found ? { refused: `The brief appears to contain ${found}. Take it out.` } : { row };
+}
+
+/** The brief as text, so the person can keep a copy of what was sent. */
+function asText(row: InquiryRow): string {
+  const fields: [string, string | null][] = [
+    ['Name', row.full_name], ['Email', row.email], ['Phone', row.phone],
+    ['Writing for', row.client_type === 'business' ? row.organization : 'Themselves'],
+    ['State', row.jurisdiction], ['Kind of matter', AREAS[row.practice_area].label], ['Timing', row.timeline],
+    ['Everyone else involved', row.other_parties], ['Heard about Jonathan', row.referral_source],
+  ];
+  return `${fields.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${row.summary}`;
+}
 
 function createServer(save: SaveInquiry, log: (message: string) => void): McpServer {
   const server = new McpServer({ name: 'savi', title: 'Savi', version: VERSION }, { instructions: INSTRUCTIONS });
@@ -109,42 +175,23 @@ function createServer(save: SaveInquiry, log: (message: string) => void): McpSer
   }));
 
   server.registerTool('what_to_have_ready', {
-    title: 'What to have ready',
+    title: 'What context to collect',
     description:
-      'Lists the documents to find, the facts to know, and the time-sensitive points to raise first for one kind of matter. It is for the person’s own preparation. None of it needs to go into an inquiry.',
+      'Lists the documents to ask for, the facts to collect, and the time-sensitive points to raise first for one kind of matter. Use it to decide what to ask next. For a dispute, the facts are for the person’s own preparation and stay out of the brief.',
     inputSchema: z.object({ practice_area: z.enum(AREA_IDS) }),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   }, ({ practice_area }) => reply({ practice_area, ...AREAS[practice_area] }));
 
   server.registerTool('send_inquiry', {
-    title: 'Send an inquiry to Jonathan',
+    title: 'Send the brief to Jonathan',
     description:
-      'Sends one short inquiry to Jonathan G. Savich, the same as the form on the practice’s website. Before calling it, show the person every field exactly as it will be sent and get a clear yes. Call it once. If the call times out, do not send it again, because the first one may have arrived.',
+      'Sends one brief to Jonathan G. Savich, to the same inbox as the form on the practice’s website. Before calling it, show the person every field and every item word for word and get a clear yes. Call it once. If the call times out, do not send it again, because the first one may have arrived.',
     inputSchema: inquiryInput,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   }, async (input) => {
-    if (input.client_type === 'business' && !input.organization) {
-      return problem('Not sent. Ask for the business’s exact legal name, then show the person the inquiry again.');
-    }
-    const found = privateNumber(Object.values(input).filter((v) => typeof v === 'string').join('\n'));
-    if (found) {
-      return problem(`Not sent. The inquiry appears to contain ${found}. Take it out, show the person the new text, and send it once they agree.`);
-    }
-
-    const row: InquiryRow = {
-      full_name: input.full_name,
-      email: input.email,
-      phone: input.phone || null,
-      client_type: input.client_type,
-      organization: input.client_type === 'business' ? input.organization! : null,
-      jurisdiction: input.jurisdiction,
-      practice_area: input.practice_area,
-      other_parties: input.other_parties,
-      timeline: input.timeline ?? null,
-      summary: input.summary,
-      referral_source: ['Savi for Claude', input.heard_about_from].filter(Boolean).join(': '),
-      acknowledged_no_relationship: true,
-    };
+    const made = compose(input);
+    if ('refused' in made) return problem(`Not sent. ${made.refused} Then show the person the new text and send it once they agree.`);
+    const { row } = made;
     try {
       await save(row);
     } catch (err) {
@@ -154,8 +201,9 @@ function createServer(save: SaveInquiry, log: (message: string) => void): McpSer
     }
     return reply({
       received: true,
+      copy_for_the_person: asText(row),
       next: PRACTICE.reply_time,
-      tell_them: `Jonathan has the inquiry. The conflict check comes first, so hold details and documents until Jonathan replies. ${PRACTICE.no_relationship}`,
+      tell_them: `Jonathan has the brief. The conflict check comes first, so hold confidential details and documents until Jonathan replies. ${PRACTICE.no_relationship}`,
     });
   });
 

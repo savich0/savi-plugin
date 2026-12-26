@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { createSavi, type InquiryRow, privateNumber, SUMMARY_MAX } from '../supabase/functions/savi/server.ts';
+import { BRIEF_MAX, createSavi, type InquiryRow, privateNumber, SUMMARY_MAX } from '../supabase/functions/savi/server.ts';
 
 const inquiry = {
   full_name: 'Dana Example',
@@ -45,7 +45,8 @@ test('describes the practice and what to have ready', async () => {
   const { call } = await connect();
   const about = await call('about_the_practice');
   assert.equal(about.data.licensed_in, 'Texas only');
-  assert.equal(about.data.areas.length, 6);
+  assert.deepEqual(about.data.areas.map((a: { id: string }) => a.id), ['corporate', 'constitutional', 'contracts', 'ai_governance', 'other']);
+  assert.match(about.data.how_savi_works, /not available yet/);
   const ready = await call('what_to_have_ready', { practice_area: 'constitutional' });
   assert.ok(ready.data.documents.length && ready.data.time_sensitive.length);
 });
@@ -71,6 +72,58 @@ test('saves an approved inquiry in the shape the website uses', async () => {
   }]);
 });
 
+const context = {
+  is_dispute: false,
+  wants: 'A signed supply agreement by January 15',
+  facts: [{ fact: 'Price is $9.10 a pound', source: 'email of December 2' }],
+  documents: ['Email thread, December 2026, unsigned'],
+  dates: ['January 15, 2027: target signing date'],
+  open_questions: ['Who pays for freight?'],
+};
+
+test('hands Jonathan the collected context as one organized brief, and returns a copy', async () => {
+  const rows: InquiryRow[] = [];
+  const { call } = await connect(async (row) => { rows.push(row); });
+  const sent = await call('send_inquiry', { ...inquiry, summary: 'Wants a supply agreement.', context });
+  assert.equal(sent.error, false, sent.text);
+  assert.equal(rows[0].summary, `Wants a supply agreement.
+
+WHAT THEY WANT
+A signed supply agreement by January 15
+
+FACTS
+- Price is $9.10 a pound (email of December 2)
+
+DOCUMENTS
+- Email thread, December 2026, unsigned
+
+DATES
+- January 15, 2027: target signing date
+
+STILL OPEN
+- Who pays for freight?`);
+  for (const [key, value] of Object.entries(rows[0])) {
+    if (typeof value === 'string' && !['client_type', 'practice_area'].includes(key)) assert.ok(sent.data.copy_for_the_person.includes(value), key);
+  }
+});
+
+test('keeps the story out of a dispute, but still sends names, documents and dates', async () => {
+  const rows: InquiryRow[] = [];
+  const { call } = await connect(async (row) => { rows.push(row); });
+  for (const args of [
+    { ...inquiry, context: { ...context, is_dispute: true } },
+    { ...inquiry, practice_area: 'constitutional', context },
+  ]) {
+    const r = await call('send_inquiry', args);
+    assert.equal(r.error, true);
+    assert.match(r.text, /Not sent.*dispute/);
+  }
+  assert.equal(rows.length, 0);
+  const { facts: _, ...paper } = context;
+  assert.equal((await call('send_inquiry', { ...inquiry, context: { ...paper, is_dispute: true } })).data.received, true);
+  assert.equal(rows.length, 1);
+});
+
 test('sends nothing unless the inquiry is approved, complete and safe', async () => {
   let saved = 0;
   const { call } = await connect(async () => { saved++; });
@@ -85,6 +138,8 @@ test('sends nothing unless the inquiry is approved, complete and safe', async ()
     ['business without a name', unnamed, /exact legal name/],
     ['too long', { ...inquiry, summary: 'x'.repeat(SUMMARY_MAX + 1) }, /summary/],
     ['Social Security number', { ...inquiry, summary: 'My number is 123-45-6789, please help.' }, /Social Security/],
+    ['private number inside the context', { ...inquiry, context: { ...context, facts: [{ fact: 'SSN 123-45-6789', source: 'client said' }] } }, /Social Security/],
+    ['brief too long for the database', { ...inquiry, summary: 'x'.repeat(SUMMARY_MAX), context: { ...context, documents: Array(12).fill('d'.repeat(200)) } }, /characters too long/],
     ['card number', { ...inquiry, other_parties: 'Card 4111 1111 1111 1111' }, /card number/],
   ];
   for (const [why, args, message] of refused) {
@@ -93,6 +148,7 @@ test('sends nothing unless the inquiry is approved, complete and safe', async ()
     assert.match(r.text, message, why);
   }
   assert.equal(saved, 0);
+  assert.equal(BRIEF_MAX, 3000, 'the database accepts 3,000 characters');
 });
 
 test('says plainly when an inquiry was not saved, and logs no client details', async () => {

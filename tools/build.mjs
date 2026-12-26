@@ -64,6 +64,7 @@ ${generated}
 - **Website:** <${PRACTICE.website}>
 - **Inquiry form:** <${PRACTICE.inquiry_form}>
 - **Replies:** ${PRACTICE.reply_time}
+- **How Savi works:** ${PRACTICE.how_savi_works}
 - **Fees:** ${PRACTICE.fees}
 - **Outside Texas:** ${PRACTICE.outside_texas}
 - **Relationship:** ${PRACTICE.no_relationship}

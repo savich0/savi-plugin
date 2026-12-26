@@ -1,6 +1,6 @@
 # Savi
 
-The client assistant for the law practice of Jonathan G. Savich, packaged as a Claude plugin marketplace and an MCP connector. Clients: start with [the plugin's own page](plugin/README.md), which covers what Savi does, how to install it, and what it sends.
+An agent that collects context for the law practice of Jonathan G. Savich, packaged as a Claude plugin marketplace and an MCP connector. Clients: start with [the plugin's own page](plugin/README.md), which covers what Savi does, how to install it, and what it sends.
 
 ## What is here
 
@@ -17,11 +17,15 @@ PRIVACY.md                        the privacy notice the plugin links to
 
 ## How it is meant to work
 
-**The inquiry is short on purpose.** Savi collects what a conflict check needs and stops. It does not run a full interview before Jonathan knows who is on the other side. The person sees every field and approves it before anything is sent.
+**Savi collects context, then decides.** It asks what is going on, one question at a time. If the person only needs to understand a document or get organized, it helps with that. Otherwise it hands Jonathan a brief: names for the conflict check, then what they want, facts with sources, documents, dates and open questions. The person reads the exact text before anything is sent.
+
+**Planned, not built:** for simple matters, a first draft from Jonathan's own baseline. Until Jonathan decides how that works, Savi drafts nothing, and every place that mentions it says it is not available yet.
+
+**Disputes stay short.** For a lawsuit, an investigation or a claim against the government, the connector refuses facts and takes only names, documents and dates. An account written before the conflict check can hurt the client and can disqualify Jonathan.
 
 **Everything else stays with the client.** Explaining a document, building a matter file and preparing for a call all happen in the client's own Claude. Nothing from them reaches the connector.
 
-**The connector has no special access.** It writes to the website's `intake_submissions` table with the public key and the same database rules as the website form, so it can add an inquiry and cannot read one. New inquiries appear in the site's admin page and trigger the usual email. Their "heard about me" field starts with "Savi for Claude".
+**The connector has no special access.** It writes to the website's `intake_submissions` table with the public key and the same database rules as the website form, so it can add a brief and cannot read one. The whole brief goes in the `summary` column, which holds 3,000 characters. New briefs appear in the site's admin page and trigger the usual email. Their "heard about me" field starts with "Savi for Claude".
 
 **Everything here is public.** Never add client names, deal terms, or material from another firm.
 
