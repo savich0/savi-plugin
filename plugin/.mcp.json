@@ -2,10 +2,7 @@
   "mcpServers": {
     "savi": {
       "type": "http",
-      "url": "${user_config.server_url}",
-      "headers": {
-        "Authorization": "Bearer ${user_config.token}"
-      }
+      "url": "https://mucifouwtigejpgrtxdr.supabase.co/functions/v1/savi"
     }
   }
 }

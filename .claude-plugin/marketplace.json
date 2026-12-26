@@ -1,14 +1,18 @@
 {
   "name": "savi-client",
-  "description": "Savi Firm's client-side tools: bring a legal matter to the firm from your own Claude.",
+  "description": "Client tools from the law practice of Jonathan G. Savich.",
   "owner": {
-    "name": "Savi Firm"
+    "name": "Jonathan G. Savich",
+    "url": "https://savich0.github.io/github.io/"
   },
   "plugins": [
     {
-      "name": "savi-intake",
+      "name": "savi",
       "source": "./plugin",
-      "description": "Bring a legal matter to Savi Firm from your own Claude."
+      "category": "legal"
     }
-  ]
+  ],
+  "renames": {
+    "savi-intake": "savi"
+  }
 }

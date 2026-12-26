@@ -1,25 +1,17 @@
 {
-  "name": "savi-intake",
-  "displayName": "Savi Firm Intake",
-  "version": "0.1.0",
-  "description": "Bring a legal matter to Savi Firm. Runs the firm's intake interview in your own Claude and sends it to the right attorney.",
-  "author": { "name": "Savi Firm" },
-  "homepage": "https://github.com/savich0/savi-plugin",
+  "name": "savi",
+  "displayName": "Savi",
+  "version": "1.0.0",
+  "description": "Client tools from the law practice of Jonathan G. Savich. Explains legal documents in plain English, organizes your matter, gets you ready for a call, and sends Jonathan a short inquiry when you say so. Not legal advice.",
+  "author": {
+    "name": "Jonathan G. Savich",
+    "url": "https://savich0.github.io/github.io/"
+  },
+  "homepage": "https://savich0.github.io/github.io/ai-tools.html",
   "repository": "https://github.com/savich0/savi-plugin",
   "license": "MIT",
-  "keywords": ["legal", "intake", "startup", "venture"],
-  "userConfig": {
-    "server_url": {
-      "type": "string",
-      "title": "Savi Firm server address",
-      "description": "The https address Savi Firm gave you, ending in /mcp. Without it the interview cannot be sent to the firm.",
-      "required": true
-    },
-    "token": {
-      "type": "string",
-      "title": "Savi Firm access token",
-      "description": "The token Savi Firm gave you, if any. Leave blank if you were not given one.",
-      "sensitive": true
-    }
-  }
+  "keywords": ["legal", "law", "client", "contracts", "intake"],
+  "documentationUrl": "https://github.com/savich0/savi-plugin#readme",
+  "supportUrl": "https://savich0.github.io/github.io/work-with-me.html",
+  "privacyPolicyUrl": "https://github.com/savich0/savi-plugin/blob/main/PRIVACY.md"
 }

@@ -1,49 +1,48 @@
-# Savi Firm — client intake plugin
+# Savi
 
-Bring a legal matter to Savi Firm from your own Claude.
+The client assistant for the law practice of Jonathan G. Savich, packaged as a Claude plugin marketplace and an MCP connector. Clients: start with [the plugin's own page](plugin/README.md), which covers what Savi does, how to install it, and what it sends.
 
-The plugin runs the firm's intake interview in your conversation: it asks what
-an attorney needs to start, asks for the documents that already hold the
-answers (your charter, cap table, term sheet and so on), and sends what it
-gathered to the Savi Firm attorney for that kind of matter.
-
-## Install (Claude Code)
+## What is here
 
 ```
-/plugin marketplace add savich0/savi-plugin
+.claude-plugin/marketplace.json   the marketplace a client adds: savich0/savi-plugin
+plugin/                           the plugin: five skills and the connector's address
+server/supabase/functions/savi/   the connector, a Supabase Edge Function
+  practice.ts                     facts about the practice and what to gather. Edit here
+  server.ts                       the three tools and their checks
+tools/ground-rules.md             the rules every skill carries. Edit here
+tools/build.mjs                   copies both into the plugin
+PRIVACY.md                        the privacy notice the plugin links to
 ```
 
+## How it is meant to work
+
+**The inquiry is short on purpose.** Savi collects what a conflict check needs and stops. It does not run a full interview before Jonathan knows who is on the other side. The person sees every field and approves it before anything is sent.
+
+**Everything else stays with the client.** Explaining a document, building a matter file and preparing for a call all happen in the client's own Claude. Nothing from them reaches the connector.
+
+**The connector has no special access.** It writes to the website's `intake_submissions` table with the public key and the same database rules as the website form, so it can add an inquiry and cannot read one. New inquiries appear in the site's admin page and trigger the usual email. Their "heard about me" field starts with "Savi for Claude".
+
+**Everything here is public.** Never add client names, deal terms, or material from another firm.
+
+## Change it
+
+Requires Node 22.18 or later.
+
+```bash
+cd server && npm install
+npm run build    # after editing practice.ts or ground-rules.md
+npm test         # the connector, the generated files, and the plugin's own checks
 ```
-/plugin install savi-intake@savi-client
+
+Raise `version` in `plugin/.claude-plugin/plugin.json` with every release, or installed copies will not update.
+
+## Deploy the connector
+
+From `server/`, with the Supabase CLI signed in:
+
+```bash
+npx supabase functions deploy savi --project-ref mucifouwtigejpgrtxdr --no-verify-jwt
 ```
 
-Then ask for Savi Firm's help, or describe what you need.
-
-## Connecting to the firm
-
-The plugin talks to Savi Firm's server, which is what delivers your intake to
-an attorney. When you enable the plugin, Claude asks for two settings:
-
-- **Savi Firm server address**: the https address the firm gave you, ending
-  in `/mcp`.
-- **Savi Firm access token**: the token the firm gave you, if any. It is
-  stored in your system's secure storage, not in a settings file.
-
-Without the server address the plugin cannot send anything to the firm, and it
-will tell you so instead of running the interview.
-
-## What is sent, and what is not
-
-- Sent to the firm: your name and email, a summary of the matter, the facts you
-  gave or that were read from your documents (with where each came from), and
-  the list of documents read.
-- Not sent: the attachments themselves. They stay in your conversation; the
-  attorney may ask you for the originals.
-- Never sent: Social Security numbers, bank details or passwords.
-- Where it goes: only to the Savi Firm server address you set. The plugin
-  sends nothing anywhere else and runs no programs on your computer.
-
-Using this plugin does not create an attorney-client relationship, and nothing
-in it is legal advice. A relationship begins only when Savi Firm clears
-conflicts and both sides sign an engagement letter. What you type is not
-privileged until then.
+JWT verification is off because Claude connects without a Supabase account. If the address ever changes, update `plugin/.mcp.json` and `plugin/README.md`.
