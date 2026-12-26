@@ -1,0 +1,17 @@
+{
+  "name": "savi",
+  "displayName": "Savi",
+  "version": "1.0.0",
+  "description": "Client tools from the law practice of Jonathan G. Savich. Explains legal documents in plain English, organizes your matter, gets you ready for a call, and sends Jonathan a short inquiry when you say so. Not legal advice.",
+  "author": {
+    "name": "Jonathan G. Savich",
+    "url": "https://savich0.github.io/github.io/"
+  },
+  "homepage": "https://savich0.github.io/github.io/ai-tools.html",
+  "repository": "https://github.com/savich0/savi-plugin",
+  "license": "MIT",
+  "keywords": ["legal", "law", "client", "contracts", "intake"],
+  "documentationUrl": "https://github.com/savich0/savi-plugin#readme",
+  "supportUrl": "https://savich0.github.io/github.io/work-with-me.html",
+  "privacyPolicyUrl": "https://github.com/savich0/savi-plugin/blob/main/PRIVACY.md"
+}

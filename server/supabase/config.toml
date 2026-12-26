@@ -1,0 +1,4 @@
+project_id = "savi"
+
+[functions.savi]
+verify_jwt = false

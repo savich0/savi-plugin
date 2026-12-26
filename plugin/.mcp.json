@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "savi": {
+      "type": "http",
+      "url": "https://mucifouwtigejpgrtxdr.supabase.co/functions/v1/savi"
+    }
+  }
+}
