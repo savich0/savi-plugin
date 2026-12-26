@@ -1,8 +1,8 @@
 {
   "name": "savi",
   "displayName": "Savi",
-  "version": "1.1.0",
-  "description": "Savi is an agent that collects context for the law practice of Jonathan G. Savich. It asks what is going on, organizes the answers, and hands Jonathan a brief when you say so. It also explains legal documents in plain English and gets you ready for a call. Not legal advice.",
+  "version": "1.1.1",
+  "description": "Savi explains legal documents in plain English, helps you organize a matter, and gets you ready for a call, all in your own Claude. When you need a lawyer, it collects the context and sends Jonathan G. Savich, a Texas attorney, a brief you approve word for word. Not legal advice.",
   "author": {
     "name": "Jonathan G. Savich",
     "url": "https://savich0.github.io/github.io/"
