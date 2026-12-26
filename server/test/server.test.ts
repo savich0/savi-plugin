@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { BRIEF_MAX, createSavi, type InquiryRow, privateNumber, SUMMARY_MAX } from '../supabase/functions/savi/server.ts';
+import { CONCERN_IDS, KIND_IDS, KINDS, rate } from '../supabase/functions/savi/rating.ts';
 
 const inquiry = {
   full_name: 'Dana Example',
@@ -32,11 +33,11 @@ async function connect(save: (row: InquiryRow) => Promise<void> = async () => {}
   return { client, call, logs };
 }
 
-test('offers three tools, and only one of them can write', async () => {
+test('offers four tools, and only one of them can write', async () => {
   const { client } = await connect();
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => [t.name, t.annotations?.readOnlyHint]), [
-    ['about_the_practice', true], ['what_to_have_ready', true], ['send_inquiry', false],
+    ['about_the_practice', true], ['what_to_have_ready', true], ['rate_document', true], ['send_inquiry', false],
   ]);
   assert.match(client.getInstructions() ?? '', /not a lawyer/);
 });
@@ -171,4 +172,64 @@ test('refuses an oversized request and anything but POST', async () => {
   const big = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: { pad: 'x'.repeat(70_000) } });
   assert.equal((await savi.fetch(new Request('http://savi.test/savi', { method: 'POST', headers, body: big }))).status, 413);
   assert.equal((await savi.fetch(new Request('http://savi.test/savi'))).status, 405);
+});
+
+const clean = Object.fromEntries(CONCERN_IDS.map((id) => [id, 'no'])) as Record<(typeof CONCERN_IDS)[number], 'no'>;
+
+test('rates a document like the old three-tier meter: use it, review it, or hand it over', async () => {
+  const { call } = await connect();
+  const nda = await call('rate_document', { kind: 'nda', answers: clean });
+  assert.equal(nda.error, false, nda.text);
+  assert.equal(nda.data.rating, 3);
+  assert.equal(nda.data.meter, '■■■');
+  assert.equal(nda.data.label, 'Use it on your own');
+  assert.match(nda.data.not_advice, /not legal advice/);
+  assert.equal((await call('rate_document', { kind: 'offer_letter', answers: clean })).data.rating, 2);
+  assert.equal((await call('rate_document', { kind: 'lease', answers: clean })).data.rating, 1);
+  assert.equal((await call('rate_document', { kind: 'other', answers: clean })).data.label, 'Hand it to Jonathan');
+});
+
+test('a concern only ever lowers the rating, and unsure counts as yes', () => {
+  assert.equal(rate('nda', { ...clean, changed_or_custom_terms: 'yes' }).rating, 2);
+  assert.equal(rate('nda', { ...clean, gaps_or_mismatches: 'unsure' }).rating, 2);
+  assert.match(rate('nda', { ...clean, gaps_or_mismatches: 'unsure' }).why.join(' '), /treated as yes/);
+  assert.equal(rate('nda', { ...clean, dispute: 'yes' }).rating, 1);
+  assert.equal(rate('standard_safe', { ...clean, money_already_moved: 'yes' }).rating, 1);
+  assert.equal(rate('nda', {}).rating, 1, 'no answers at all rates lowest');
+  for (const kind of KIND_IDS) {
+    const base = rate(kind, clean).rating;
+    assert.equal(base, KINDS[kind].level, kind);
+    for (const id of CONCERN_IDS) {
+      for (const a of ['yes', 'unsure'] as const) assert.ok(rate(kind, { ...clean, [id]: a }).rating <= base, `${kind} ${id}`);
+    }
+  }
+});
+
+test('refuses a rating it cannot work out', async () => {
+  const { call } = await connect();
+  assert.equal((await call('rate_document', { kind: 'nda', answers: { ...clean, dispute: 'maybe' } })).error, true);
+  const { dispute: _, ...missing } = clean;
+  assert.equal((await call('rate_document', { kind: 'nda', answers: missing })).error, true);
+  assert.equal((await call('rate_document', { kind: 'will', answers: clean })).error, true);
+});
+
+test('puts the rating in the brief, worked out again by the connector', async () => {
+  const rows: InquiryRow[] = [];
+  const { call } = await connect(async (row) => { rows.push(row); });
+  const sent = await call('send_inquiry', {
+    ...inquiry, timeline: 'weeks', summary: 'Wants a supply agreement reviewed.',
+    document_rating: { kind: 'service_agreement', answers: { ...clean, changed_or_custom_terms: 'yes' } },
+  });
+  assert.equal(sent.error, false, sent.text);
+  assert.match(rows[0].summary, /SAVI RATING\n2 of 3, Have Jonathan review it first \(Service or supply agreement\)\n- Service or supply agreement: documents of this kind start at 2 of 3\.\n- The usual form was changed/);
+  assert.ok(sent.data.copy_for_the_person.includes('SAVI RATING'));
+});
+
+test('a rated dispute keeps its story out of the brief', async () => {
+  const { call } = await connect();
+  const r = await call('send_inquiry', {
+    ...inquiry, context, document_rating: { kind: 'demand_or_dispute_letter', answers: { ...clean, dispute: 'yes' } },
+  });
+  assert.equal(r.error, true);
+  assert.match(r.text, /dispute/);
 });

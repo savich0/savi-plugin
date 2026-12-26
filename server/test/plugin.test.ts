@@ -30,7 +30,7 @@ test('every skill has a name that matches its folder, a description that fits, a
     for (const [, link] of text.matchAll(/\]\((references\/[^)]+)\)/g)) {
       assert.ok(existsSync(join(skills, name, link)), `${name} links to ${link}`);
     }
-    for (const [, other] of text.matchAll(/`((?:start|explain|organize|prepare|about)-[a-z-]+)`/g)) {
+    for (const [, other] of text.matchAll(/`((?:start|explain|organize|prepare|about|rate)-[a-z-]+)`/g)) {
       assert.ok(names.includes(other), `${name} mentions ${other}`);
     }
   }
@@ -51,4 +51,10 @@ test('nothing shipped to clients contains private material', () => {
     const text = readFileSync(file, 'utf8').replaceAll(allowed, '');
     assert.doesNotMatch(text, /fallone|savi firm|dropbox|binder|service_role|sb_secret|eyJ[\w-]{20}/i, file);
   }
+});
+
+test('the rating rules the skills use match the connector', async () => {
+  const { CONCERN_IDS, KIND_IDS } = await import('../supabase/functions/savi/rating.ts');
+  const text = readFileSync(join(plugin, 'skills/rate-document/references/rating.md'), 'utf8');
+  for (const id of [...KIND_IDS, ...CONCERN_IDS]) assert.ok(text.includes(`\`${id}\``), id);
 });

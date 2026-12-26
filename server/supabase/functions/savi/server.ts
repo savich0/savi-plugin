@@ -8,8 +8,9 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { AREA_IDS, AREAS, PRACTICE } from './practice.ts';
+import { ANSWERS, CONCERN_IDS, CONCERNS, KIND_IDS, KINDS, rate } from './rating.ts';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 export const TIMELINES = ['urgent', 'weeks', 'months', 'exploring'] as const;
 export const SUMMARY_MAX = 1500;
@@ -42,6 +43,8 @@ Your job is to collect the context Jonathan needs, one short question at a time,
 Tell the person once, early: there is no attorney-client relationship until Jonathan has checked for conflicts and both sides have signed an engagement letter, and what they type to an AI assistant may not be privileged.
 
 Names come first, because Jonathan has to check for conflicts: who the person is and everyone else involved. Then the outcome they want, the documents that exist, the dates printed on them, and what is still open. For a deal or a business matter, add the plain facts Jonathan would need to start. For a dispute, stop at names, documents and dates, and leave the story for the call. Leave out admissions, strategy, anything confidential, and Social Security, bank or card numbers, passwords and medical details.
+
+When the person has a document, or needs one, rate it with rate_document. The rating runs from 3 bars, use it on your own, to 1 bar, hand it to Jonathan. Ask each of its questions in plain words. Give the rating exactly as the tool returns it, with its reasons and its note that it is not legal advice. Never raise a rating, never add your own view of the terms, and say the document still needs every name, date and amount checked. A rating of 2 or 1 means Jonathan, so offer to send a brief.
 
 Show the person the whole brief word for word, and call send_inquiry with exactly that text only after a clear yes. Pass nothing to it before then. If a court paper or a response date is close, send what you have now.`;
 
@@ -86,6 +89,16 @@ const contextInput = z.object({
   open_questions: z.array(line(200).min(3)).max(8).optional().describe('What nobody knows yet, where two sources disagree, and what they want to ask Jonathan'),
 }).describe('The context collected with the person');
 
+const kindInput = z.enum(KIND_IDS).describe(KIND_IDS.map((id) => `${id}: ${KINDS[id].label} (${KINDS[id].examples})`).join('; '));
+const answersInput = z.object(Object.fromEntries(CONCERN_IDS.map((id) => [
+  id, z.enum(ANSWERS).describe(`${CONCERNS[id].question} Answer unsure if the person does not know.`),
+])) as Record<(typeof CONCERN_IDS)[number], z.ZodEnum<{ yes: 'yes'; no: 'no'; unsure: 'unsure' }>>);
+
+export const ratingInput = z.object({
+  kind: kindInput,
+  answers: answersInput.describe('The person’s answer to each question. Ask them; do not guess. Unsure counts as yes.'),
+});
+
 export const inquiryInput = z.object({
   full_name: line(200).min(2).describe('The person’s full name'),
   email: line(254).regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, 'is not a complete email address').describe('Where Jonathan should reply'),
@@ -102,6 +115,7 @@ export const inquiryInput = z.object({
     'Two to five neutral sentences: what they need and any date that matters. No admissions, no strategy, no private numbers, and nothing you inferred.',
   ),
   context: contextInput.optional(),
+  document_rating: ratingInput.optional().describe('The same kind and answers given to rate_document, if a document was rated. The rating is worked out again here and added to the brief.'),
   heard_about_from: line(150).optional().describe('How they heard about Jonathan, if they said'),
   person_approved_this_text: z.literal(true).describe(
     'True only if you showed the person every field and every item word for word and they told you to send it.',
@@ -117,12 +131,14 @@ function compose(input: z.infer<typeof inquiryInput>): { row: InquiryRow } | { r
   if (input.client_type === 'business' && !input.organization) {
     return { refused: 'Ask for the business’s exact legal name.' };
   }
-  if (c?.facts?.length && (c.is_dispute || input.practice_area === 'constitutional')) {
+  if (c?.facts?.length && (c.is_dispute || input.practice_area === 'constitutional' || input.document_rating?.answers.dispute === 'yes')) {
     return { refused: 'This is a dispute, so take out the facts and send only names, documents and dates. An account written before the conflict check can end up in front of the other side. The person can tell Jonathan the rest on the call.' };
   }
   const list = (title: string, items?: string[]) => (items?.length ? `${title}\n${items.map((i) => `- ${i}`).join('\n')}` : '');
+  const r = input.document_rating && rate(input.document_rating.kind, input.document_rating.answers);
   const summary = [
     input.summary,
+    r && `SAVI RATING\n${r.rating} of 3, ${r.label} (${r.kind})\n${r.why.map((w) => `- ${w}`).join('\n')}`,
     c?.wants && `WHAT THEY WANT\n${c.wants}`,
     list('FACTS', c?.facts?.map((f) => `${f.fact} (${f.source})`)),
     list('DOCUMENTS', c?.documents),
@@ -182,6 +198,14 @@ function createServer(save: SaveInquiry, log: (message: string) => void): McpSer
     inputSchema: z.object({ practice_area: z.enum(AREA_IDS) }),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   }, ({ practice_area }) => reply({ practice_area, ...AREAS[practice_area] }));
+
+  server.registerTool('rate_document', {
+    title: 'Rate a document',
+    description:
+      'Rates how much of a lawyer a document needs, on fixed rules: 3 of 3 means people usually use this kind on their own once names, dates and amounts are right; 2 means have Jonathan review it before signing or sending; 1 means hand it to Jonathan. Use it when the person has a document, needs one, or asks whether they need a lawyer for it. Ask the person every question first. Give the result as returned, with its reasons and its note.',
+    inputSchema: ratingInput,
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, ({ kind, answers }) => reply({ ...rate(kind, answers) }));
 
   server.registerTool('send_inquiry', {
     title: 'Send the brief to Jonathan',

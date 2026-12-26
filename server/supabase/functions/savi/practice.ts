@@ -15,7 +15,7 @@ export const PRACTICE = {
   inquiry_form: `${SITE}/work-with-me.html`,
   reply_time: 'Jonathan reviews every inquiry personally and usually replies within two business days.',
   how_savi_works:
-    'Savi is an agent that collects context. It asks what is going on, organizes the answers, and hands Jonathan a short brief that the person approves first. The plan is for Savi to also give people a first draft from Jonathan’s own baseline when a matter is simple enough. That part is not available yet, so today anything that needs a lawyer goes to Jonathan.',
+    'Savi is an agent that collects context. It asks what is going on, organizes the answers, and hands Jonathan a short brief that the person approves first. It also rates a document on fixed rules, from 3 of 3, use it on your own, to 1 of 3, hand it to Jonathan. The plan is for Savi to also give people a first draft from Jonathan’s own baseline when a matter is simple enough. That part is not available yet, so today anything that needs a lawyer goes to Jonathan.',
   how_it_works: [
     'Brief: who you are, who else is involved, what you need, and the context Savi collected with you.',
     'Conflict check: before going further, Jonathan confirms that there is no conflict.',

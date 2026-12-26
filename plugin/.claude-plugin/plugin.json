@@ -1,16 +1,16 @@
 {
   "name": "savi",
   "displayName": "Savi",
-  "version": "1.1.0",
-  "description": "Savi is an agent that collects context for the law practice of Jonathan G. Savich. It asks what is going on, organizes the answers, and hands Jonathan a brief when you say so. It also explains legal documents in plain English and gets you ready for a call. Not legal advice.",
+  "version": "1.2.0",
+  "description": "Savi is an agent that collects context for the law practice of Jonathan G. Savich. It asks what is going on, organizes the answers, and hands Jonathan a brief when you say so. It rates a document from use it on your own to hand it to Jonathan, explains legal documents in plain English, and gets you ready for a call. Not legal advice.",
   "author": {
     "name": "Jonathan G. Savich",
     "url": "https://savich0.github.io/github.io/"
   },
-  "homepage": "https://savich0.github.io/github.io/ai-tools.html",
+  "homepage": "https://savich0.github.io/github.io/savi.html",
   "repository": "https://github.com/savich0/savi-plugin",
   "license": "MIT",
-  "keywords": ["legal", "law", "agent", "client", "contracts", "intake"],
+  "keywords": ["legal", "law", "agent", "client", "contracts", "intake", "rating"],
   "documentationUrl": "https://github.com/savich0/savi-plugin#readme",
   "supportUrl": "https://savich0.github.io/github.io/work-with-me.html",
   "privacyPolicyUrl": "https://github.com/savich0/savi-plugin/blob/main/PRIVACY.md"
