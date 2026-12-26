@@ -81,7 +81,7 @@ Drafting, reviewing and negotiating agreements, and problems under an agreement 
 - Which side you are on
 - What has been agreed out loud but not written down
 - What has already been done or paid under it
-- What worries you most about it
+- What you want to change or add
 - When the other side expects an answer
 
 ## AI governance for law firms

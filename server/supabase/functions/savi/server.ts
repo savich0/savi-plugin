@@ -1,9 +1,10 @@
 // The Savi connector: a small, stateless MCP server.
 //
 // It can describe the practice, list the context to collect for a kind of matter,
-// and deliver one brief. It cannot read briefs back, and it holds no client record. A brief is written with the same public key
-// and the same database rules as the form on the website, so the connector has no
-// more access than any visitor to the site.
+// and deliver one brief. It cannot read briefs back, and it holds no client
+// record. A brief is written with the same public key and the same database rules
+// as the form on the website, so the connector has no more access than any visitor
+// to the site.
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { AREA_IDS, AREAS, PRACTICE } from './practice.ts';

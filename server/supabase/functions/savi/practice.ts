@@ -15,7 +15,7 @@ export const PRACTICE = {
   inquiry_form: `${SITE}/work-with-me.html`,
   reply_time: 'Jonathan reviews every inquiry personally and usually replies within two business days.',
   how_savi_works:
-    'Savi is an agent that collects context. It asks what is going on, organizes the answers, and hands Jonathan a short brief that the person approves first. The plan is for Savi to also give people a first draft from Jonathan’s own baseline when a matter is simple enough. That part is not available yet, so today everything goes to Jonathan.',
+    'Savi is an agent that collects context. It asks what is going on, organizes the answers, and hands Jonathan a short brief that the person approves first. The plan is for Savi to also give people a first draft from Jonathan’s own baseline when a matter is simple enough. That part is not available yet, so today anything that needs a lawyer goes to Jonathan.',
   how_it_works: [
     'Brief: who you are, who else is involved, what you need, and the context Savi collected with you.',
     'Conflict check: before going further, Jonathan confirms that there is no conflict.',
@@ -108,7 +108,7 @@ export const AREAS: Record<AreaId, Area> = {
       'Which side you are on',
       'What has been agreed out loud but not written down',
       'What has already been done or paid under it',
-      'What worries you most about it',
+      'What you want to change or add',
       'When the other side expects an answer',
     ],
     time_sensitive: [
