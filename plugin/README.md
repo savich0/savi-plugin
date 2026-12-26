@@ -1,6 +1,6 @@
 # Savi
 
-Savi is an agent that collects context for the law practice of Jonathan G. Savich. It works inside your own Claude. It asks you what is going on, organizes the answers, and hands Jonathan a brief when you say so. You explain your matter once, and Jonathan starts with the facts.
+Savi works inside your own Claude. It rates a legal document from use it on your own to hand it to a lawyer, explains it in plain English, helps you organize a matter, and gets you ready for a call. When you need a lawyer, it asks what is going on, organizes the answers, and hands Jonathan G. Savich a brief when you say so. You explain your matter once, and Jonathan starts with the facts.
 
 ## How it works
 
