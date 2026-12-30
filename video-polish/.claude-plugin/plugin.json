@@ -1,0 +1,13 @@
+{
+  "name": "video-polish",
+  "displayName": "Video Polish",
+  "version": "0.1.0",
+  "description": "Cleans up videos you record of yourself. Free local steps fix the voice and the lighting; optional Higgsfield steps swap the background, relight, upscale or change the outfit, each only after you see its credit cost and say yes.",
+  "author": {
+    "name": "Jonathan G. Savich",
+    "url": "https://savich0.github.io/github.io/"
+  },
+  "repository": "https://github.com/savich0/savi-plugin",
+  "license": "MIT",
+  "keywords": ["video", "audio", "lighting", "background", "higgsfield", "talking head"]
+}
