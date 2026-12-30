@@ -24,7 +24,7 @@ Your voice always comes from the free step, so the paid tools can't change how y
 ## Setup
 
 1. ffmpeg and Python 3 must be installed where Claude runs (they are in Claude's cloud workspace).
-2. For the paid steps, the plugin connects to Higgsfield's Claude connector at `https://mcp.higgsfield.ai/mcp`. The first time, you sign in with your own Higgsfield account in the browser. There's no API key. Higgsfield's free plan has no monthly credits, so paid steps need a plan or credits you buy.
+2. The paid steps need Higgsfield's connector, which isn't in Claude's connector list: you add it yourself as a custom connector. In Claude's settings, add a custom connector named Higgsfield with the server address `https://mcp.higgsfield.ai/mcp` (the address on Higgsfield's own MCP page), then connect and sign in with your Higgsfield account in the browser. There's no API key. Installing this plugin in Claude Code also adds it, from `.mcp.json`. Higgsfield's free plan has no monthly credits, so paid steps need a plan or credits you buy. Without the connector, the free steps still work.
 3. Optional: install DeepFilterNet (`pip install deepfilternet`) for stronger noise removal in loud rooms. The plugin uses it automatically when its `deepFilter` command is present.
 
 ## Trying it
