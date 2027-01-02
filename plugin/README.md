@@ -2,6 +2,8 @@
 
 Savi works inside your own Claude. It rates a legal document from use it on your own to hand it to a lawyer, explains it in plain English, helps you organize a matter, and gets you ready for a call. When you need a lawyer, it asks what is going on, organizes the answers, and hands Jonathan G. Savich a brief when you say so. You explain your matter once, and Jonathan starts with the facts.
 
+**Status: built, still experimental.** You can install and use Savi now, but it is still being tested and may change or make mistakes.
+
 ## How it works
 
 1. **Savi collects the context.** One short question at a time: who is involved, what you want, what is on paper, and what is still open.
