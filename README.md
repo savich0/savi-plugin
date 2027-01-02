@@ -2,7 +2,7 @@
 
 An agent that collects context for the law practice of Jonathan G. Savich, packaged as a Claude plugin marketplace and an MCP connector. Clients: start with [the plugin's own page](plugin/README.md), which covers what Savi does, how to install it, and what it sends.
 
-**Status: built, still experimental.** The website says the same. Change both together.
+**Status: built, still experimental.** Keep this in step with the website and the plugin's own page.
 
 ## What is here
 
